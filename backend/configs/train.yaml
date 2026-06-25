@@ -1,0 +1,38 @@
+model:
+  type: dinov2_siamese
+  pretrained: true
+  # Set this to a local DINOv2 checkpoint, for example:
+  # pretrained_path: /data02/zhangyalu/08.PyRFNet/DINOv2/model.safetensors
+  pretrained_path: "/data02/zhangyalu/08.PyRFNet/DINOv2/model.safetensors"
+  freeze_backbone: false
+  threshold: 0.5
+data:
+  train:
+    pre_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/train/A
+    post_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/train/B
+    label_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/train/label
+  val:
+    pre_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/val/A
+    post_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/val/B
+    label_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/val/label
+  test:
+    pre_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/test/A
+    post_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/test/B
+    label_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/test/label
+  image_size: 256
+training:
+  epochs: 100
+  batch_size: 16
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  max_grad_norm: 1.0
+  num_workers: 0
+  log_interval: 10
+  device: auto
+  mixed_precision: false
+outputs:
+  run_dir: outputs/training/dinov2_siamese
+  best_model_path: outputs/training/dinov2_siamese/best_model.pt
+  final_model_path: outputs/training/dinov2_siamese/final_model.pt
+  log_path: outputs/training/dinov2_siamese/train.log
+  metrics_path: outputs/training/dinov2_siamese/test_metrics.json

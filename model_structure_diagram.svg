@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#233040"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#233040" flood-opacity="0.16"/>
+    </filter>
+    <style>
+      .bg { fill: #f7f9fc; }
+      .title { font: 700 34px Arial, sans-serif; fill: #172033; }
+      .subtitle { font: 400 18px Arial, sans-serif; fill: #52606d; }
+      .box { stroke-width: 2; rx: 10; filter: url(#shadow); }
+      .input { fill: #e7f0ff; stroke: #4a7fcf; }
+      .backbone { fill: #eef8f1; stroke: #45945d; }
+      .feature { fill: #fff5df; stroke: #d49524; }
+      .op { fill: #f0e9ff; stroke: #7961c9; }
+      .head { fill: #ffecef; stroke: #cf5f74; }
+      .output { fill: #e8fbfb; stroke: #2c9aa0; }
+      .note { fill: #ffffff; stroke: #b8c2cc; }
+      .label { font: 700 18px Arial, sans-serif; fill: #172033; }
+      .small { font: 400 14px Arial, sans-serif; fill: #334155; }
+      .tiny { font: 400 12px Arial, sans-serif; fill: #52606d; }
+      .mono { font: 400 13px Consolas, monospace; fill: #334155; }
+      .arrow { stroke: #233040; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #52606d; stroke-width: 2; fill: none; stroke-dasharray: 8 8; }
+      .thin { stroke: #7b8794; stroke-width: 1.7; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1500" height="980"/>
+  <text class="title" x="70" y="70">DINOv2 Siamese Change Detection Model</text>
+  <text class="subtitle" x="70" y="102">Current implementation: backend/src/change_detection/models/dinov2_siamese.py</text>
+
+  <!-- Inputs -->
+  <rect class="box input" x="80" y="180" width="260" height="96"/>
+  <text class="label" x="110" y="216">Pre-change image</text>
+  <text class="mono" x="110" y="244">pre_image: [B, 3, H, W]</text>
+
+  <rect class="box input" x="80" y="390" width="260" height="96"/>
+  <text class="label" x="110" y="426">Post-change image</text>
+  <text class="mono" x="110" y="454">post_image: [B, 3, H, W]</text>
+
+  <!-- Shared backbone -->
+  <rect class="box backbone" x="445" y="150" width="330" height="156"/>
+  <text class="label" x="480" y="188">Shared backbone</text>
+  <text class="small" x="480" y="220">Primary path:</text>
+  <text class="mono" x="480" y="245">timm vit_small_patch14_dinov2</text>
+  <text class="mono" x="480" y="268">features_only=True, img_size=256</text>
+
+  <rect class="box backbone" x="445" y="360" width="330" height="156"/>
+  <text class="label" x="480" y="398">Shared backbone</text>
+  <text class="small" x="480" y="430">Same module, same weights</text>
+  <text class="mono" x="480" y="455">F.interpolate(..., size=input)</text>
+  <text class="mono" x="480" y="478">out_channels = C</text>
+
+  <path class="dash" d="M 800 185 C 855 255 855 405 800 475"/>
+  <text class="small" x="830" y="334">weight sharing</text>
+
+  <!-- Feature outputs -->
+  <rect class="box feature" x="875" y="180" width="250" height="96"/>
+  <text class="label" x="905" y="216">Pre features</text>
+  <text class="mono" x="905" y="244">[B, C, H, W]</text>
+
+  <rect class="box feature" x="875" y="390" width="250" height="96"/>
+  <text class="label" x="905" y="426">Post features</text>
+  <text class="mono" x="905" y="454">[B, C, H, W]</text>
+
+  <!-- Fusion ops -->
+  <rect class="box op" x="1160" y="205" width="270" height="76"/>
+  <text class="label" x="1190" y="238">Absolute difference</text>
+  <text class="mono" x="1190" y="262">abs(post - pre)</text>
+
+  <rect class="box op" x="1160" y="375" width="270" height="76"/>
+  <text class="label" x="1190" y="408">Element-wise product</text>
+  <text class="mono" x="1190" y="432">pre * post</text>
+
+  <rect class="box op" x="800" y="610" width="420" height="110"/>
+  <text class="label" x="835" y="650">Feature concatenation</text>
+  <text class="mono" x="835" y="680">cat([pre, post, delta, product], dim=1)</text>
+  <text class="mono" x="835" y="705">fused: [B, 4C, H, W]</text>
+
+  <!-- Change head -->
+  <rect class="box head" x="480" y="760" width="540" height="130"/>
+  <text class="label" x="515" y="800">Change head</text>
+  <text class="mono" x="515" y="830">Conv2d(4C, 128, 3, padding=1) -> BatchNorm2d -> ReLU</text>
+  <text class="mono" x="515" y="855">Conv2d(128, 64, 3, padding=1) -> ReLU</text>
+  <text class="mono" x="515" y="880">Conv2d(64, 1, 1)</text>
+
+  <rect class="box output" x="1110" y="770" width="300" height="110"/>
+  <text class="label" x="1140" y="812">Output logits</text>
+  <text class="mono" x="1140" y="840">[B, 1, H, W]</text>
+  <text class="small" x="1140" y="865">Bilinear resize to input size</text>
+
+  <rect class="box output" x="1110" y="905" width="300" height="54"/>
+  <text class="label" x="1140" y="938">Inference: sigmoid + threshold</text>
+
+  <!-- Fallback note -->
+  <rect class="box note" x="80" y="620" width="540" height="116"/>
+  <text class="label" x="115" y="658">Fallback backbone when pretrained=False and no pretrained_path</text>
+  <text class="mono" x="115" y="688">Conv2d(3,32,3,pad=1) -> BN -> ReLU</text>
+  <text class="mono" x="115" y="713">Conv2d(32,C,3,pad=1) -> BN -> ReLU</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M 340 228 L 445 228"/>
+  <path class="arrow" d="M 340 438 L 445 438"/>
+  <path class="arrow" d="M 775 228 L 875 228"/>
+  <path class="arrow" d="M 775 438 L 875 438"/>
+
+  <path class="thin" d="M 1125 228 L 1160 238"/>
+  <path class="thin" d="M 1125 438 L 1160 248"/>
+  <path class="thin" d="M 1125 228 L 1160 405"/>
+  <path class="thin" d="M 1125 438 L 1160 415"/>
+
+  <path class="arrow" d="M 1000 276 C 1000 440 960 520 920 610"/>
+  <path class="arrow" d="M 1000 486 C 1000 535 1000 570 1000 610"/>
+  <path class="arrow" d="M 1295 281 C 1295 520 1165 570 1095 610"/>
+  <path class="arrow" d="M 1295 451 C 1295 560 1205 595 1130 610"/>
+  <path class="arrow" d="M 1010 720 C 960 750 890 760 825 760"/>
+  <path class="arrow" d="M 1020 825 L 1110 825"/>
+  <path class="arrow" d="M 1260 880 L 1260 905"/>
+
+  <!-- Implementation callouts -->
+  <text class="tiny" x="70" y="945">Forward pass returns logits. batch_predict applies sigmoid, thresholding, mask saving, and contour overlay rendering.</text>
+</svg>

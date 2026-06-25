@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: DINOv2 Remote Sensing Change Detection API
+  version: 0.1.0
+paths:
+  /models:
+    get:
+      summary: List registered and discovered model artifacts
+      responses:
+        "200":
+          description: Available models
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  models:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ModelArtifact"
+  /models/validate:
+    post:
+      summary: Validate a custom model path without restarting the service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checkpoint_path]
+              properties:
+                checkpoint_path:
+                  type: string
+                model_type:
+                  type: string
+                  default: dinov2_siamese
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  model:
+                    $ref: "#/components/schemas/ModelArtifact"
+                  error:
+                    type: string
+  /predict/batch:
+    post:
+      summary: Start a directory-level batch prediction job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchPredictionRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchPredictionJob"
+  /predict/jobs/{job_id}:
+    get:
+      summary: Get batch prediction progress and status
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchPredictionJob"
+  /predict/jobs/{job_id}/results:
+    get:
+      summary: List prediction results for result browsing
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Result list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PredictionResult"
+components:
+  schemas:
+    ModelArtifact:
+      type: object
+      required: [model_id, model_type, checkpoint_path, display_name, is_custom]
+      properties:
+        model_id:
+          type: string
+        model_type:
+          type: string
+        checkpoint_path:
+          type: string
+        config_path:
+          type: string
+        display_name:
+          type: string
+        is_custom:
+          type: boolean
+    BatchPredictionRequest:
+      type: object
+      required: [model, pre_dir, post_dir, output_dir]
+      properties:
+        model:
+          $ref: "#/components/schemas/ModelArtifact"
+        pre_dir:
+          type: string
+        post_dir:
+          type: string
+        output_dir:
+          type: string
+        device:
+          type: string
+          enum: [auto, cuda, cpu]
+          default: auto
+    BatchPredictionJob:
+      type: object
+      required: [job_id, status, total_pairs, processed_pairs, failed_pairs]
+      properties:
+        job_id:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, completed, completed_with_errors, failed]
+        total_pairs:
+          type: integer
+        processed_pairs:
+          type: integer
+        failed_pairs:
+          type: integer
+        message:
+          type: string
+    PredictionResult:
+      type: object
+      required: [result_id, pre_image_path, post_image_path, status]
+      properties:
+        result_id:
+          type: string
+        pre_image_path:
+          type: string
+        post_image_path:
+          type: string
+        mask_path:
+          type: string
+        overlay_path:
+          type: string
+        status:
+          type: string
+          enum: [completed, skipped, failed]
+        error:
+          type: string

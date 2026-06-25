@@ -1,0 +1,19 @@
+model:
+  type: dinov2_siamese
+  checkpoint_path: outputs/training/dinov2_siamese/best_model.pt
+  config_path: backend/configs/infer.yaml
+input:
+  pre_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/test/A
+  post_dir: /data02/zhangyalu/08.PyRFNet/PyRFNet/HRCUS-CD/Change_pic/test/B
+output:
+  output_dir: outputs/inference
+inference:
+  device: auto
+  image_size: 256
+  threshold: 0.5
+  tile_size: null
+visualization:
+  contour_color: [255, 0, 0]
+  contour_width: 2
+  threshold: 0.5
+  transparent_interior: true
